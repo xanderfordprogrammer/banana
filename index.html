@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+  <meta name="theme-color" content="#1a1200"/>
+  <title>BananAI — Philippine Banana Classifier</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;900&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+  <!-- Ambient background -->
+  <canvas id="bgCanvas"></canvas>
+  <div class="grain"></div>
+
+  <div class="shell">
+
+    <!-- ── HEADER ─────────────────────────────── -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-mark">
+          <span class="bm-leaf bm-leaf--l"></span>
+          <span class="bm-banana">🍌</span>
+          <span class="bm-leaf bm-leaf--r"></span>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-name">BananAI</h1>
+          <p class="brand-tag">Philippine Banana Classifier</p>
+        </div>
+      </div>
+      <div class="status-pill" id="statusPill">
+        <span class="status-dot"></span>
+        <span class="status-text" id="statusText">Loading…</span>
+      </div>
+    </header>
+
+    <!-- ── SCANNER CARD ────────────────────────── -->
+    <section class="scanner-card" id="scannerCard">
+
+      <!-- Preview / idle area -->
+      <div class="viewport" id="viewport">
+
+        <!-- IDLE state -->
+        <div class="vp-idle" id="vpIdle">
+          <div class="idle-rings">
+            <span class="ring r1"></span>
+            <span class="ring r2"></span>
+            <span class="ring r3"></span>
+          </div>
+          <div class="idle-icon">🍌</div>
+          <p class="idle-title">Point your camera<br/>or upload a photo</p>
+          <p class="idle-sub">Supports Saba · Lakatan · Latundan · Red Banana · Pisang Raja</p>
+        </div>
+
+        <!-- CAMERA live feed -->
+        <div class="vp-camera hidden" id="vpCamera">
+          <video id="videoEl" autoplay playsinline muted></video>
+          <div class="cam-hud">
+            <div class="hud-corner hc-tl"></div>
+            <div class="hud-corner hc-tr"></div>
+            <div class="hud-corner hc-bl"></div>
+            <div class="hud-corner hc-br"></div>
+            <div class="hud-scan"></div>
+          </div>
+          <!-- Live label overlay -->
+          <div class="live-label" id="liveLabel">
+            <span class="ll-emoji" id="llEmoji">🔍</span>
+            <span class="ll-name" id="llName">Scanning…</span>
+            <span class="ll-conf" id="llConf"></span>
+          </div>
+          <canvas id="camCanvas" hidden></canvas>
+        </div>
+
+        <!-- PREVIEW captured/uploaded image -->
+        <div class="vp-preview hidden" id="vpPreview">
+          <img id="previewImg" alt="Banana preview"/>
+          <button class="clear-btn" id="clearBtn" title="Clear">✕</button>
+        </div>
+
+      </div>
+
+      <!-- ── RESULT PANEL ────────────────────── -->
+      <div class="result-panel" id="resultPanel">
+        <!-- Idle -->
+        <div class="rp-idle" id="rpIdle">
+          <p>Awaiting image…</p>
+        </div>
+        <!-- Analyzing -->
+        <div class="rp-analyzing hidden" id="rpAnalyzing">
+          <div class="pulse-loader">
+            <span></span><span></span><span></span>
+          </div>
+          <p>Analyzing banana…</p>
+        </div>
+        <!-- No banana -->
+        <div class="rp-none hidden" id="rpNone">
+          <div class="none-icon">🚫</div>
+          <h3 class="none-title">No Banana Detected</h3>
+          <p class="none-sub">The image doesn't appear to contain a recognizable banana variety. Try a clearer photo with better lighting.</p>
+        </div>
+        <!-- Result -->
+        <div class="rp-result hidden" id="rpResult">
+          <div class="res-top">
+            <div class="res-emoji" id="resEmoji">🍌</div>
+            <div class="res-info">
+              <h2 class="res-name" id="resName">—</h2>
+              <p class="res-local" id="resLocal">—</p>
+              <div class="res-conf-row">
+                <div class="res-conf-bar">
+                  <div class="res-conf-fill" id="resConfFill"></div>
+                </div>
+                <span class="res-conf-pct" id="resConfPct">—%</span>
+              </div>
+            </div>
+          </div>
+          <p class="res-desc" id="resDesc"></p>
+          <!-- All class bars -->
+          <div class="all-bars" id="allBars"></div>
+        </div>
+      </div>
+
+      <!-- ── ACTION BUTTONS ─────────────────── -->
+      <div class="action-row">
+        <button class="action-btn btn-upload" id="btnUpload">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          Upload Photo
+        </button>
+        <button class="action-btn btn-camera" id="btnCamera">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+            <circle cx="12" cy="13" r="4"/>
+          </svg>
+          Camera
+        </button>
+      </div>
+
+      <!-- Camera sub-controls (snap / flip / close) -->
+      <div class="cam-controls hidden" id="camControls">
+        <button class="cc-btn cc-close" id="ccClose">✕ Close</button>
+        <button class="cc-btn cc-snap" id="ccSnap" title="Take photo">
+          <span class="snap-outer"><span class="snap-inner"></span></span>
+        </button>
+        <button class="cc-btn cc-flip" id="ccFlip">⟳ Flip</button>
+      </div>
+
+      <!-- Hidden inputs -->
+      <input type="file" id="fileInput" accept="image/*" hidden/>
+      <input type="file" id="mobileCamera" accept="image/*" capture="environment" hidden/>
+
+    </section>
+
+    <!-- ── BANANA GUIDE ────────────────────────── -->
+    <section class="guide">
+      <h2 class="guide-heading">Varieties I Recognize</h2>
+      <div class="guide-row" id="guideRow"></div>
+    </section>
+
+    <footer class="footer">
+      Powered by TensorFlow.js + Teachable Machine &nbsp;·&nbsp; Runs offline
+    </footer>
+
+  </div><!-- /shell -->
+
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@1.7.4/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8/dist/teachablemachine-image.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
